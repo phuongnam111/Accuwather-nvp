@@ -1,0 +1,55 @@
+# ── Python cache ────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ── Virtual environments ─────────────────────────────────────────
+venv/
+env/
+ENV/
+.venv
+
+# ── IDE ─────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Git ─────────────────────────────────────────────────────────
+.git/
+.gitignore
+.gitattributes
+
+# ── Reports & logs (mounted as volumes) ────────────────────────
+reports/
+*.log
+*.png
+*.jpg
+*.csv
+*.html
+
+# ── Docker ───────────────────────────────────────────────────────
+docker-compose.yml
+dockerfile
+.dockerignore
+
+# ── Documentation ────────────────────────────────────────────────
+README.md
+*.md
+
+# ── Credentials (mounted as volume) ──────────────────────────────
+config/google_credentials.json
+
+# ── Test artifacts ──────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# ── OS ──────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+

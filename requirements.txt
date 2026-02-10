@@ -1,0 +1,10 @@
+playwright>=1.53
+pytest
+pytest-playwright
+
+# ── Google Sheets ─────────────────────────────
+gspread>=5.12.0
+google-auth>=2.25.0
+
+# ── Scheduler ─────────────────────────────────
+schedule>=1.2.0

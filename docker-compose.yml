@@ -1,0 +1,59 @@
+services:
+  # ── Run once: scrape now ────────────────────────────────────
+  scraper:
+    build: .
+    container_name: accuweather-scraper
+    command: python scheduler.py --now
+    volumes:
+      - ./config:/app/config          # Mount credentials (google_credentials.json)
+      - ./reports:/app/reports        # Persist screenshots, CSV, logs
+    environment:
+      - TZ=Asia/Ho_Chi_Minh           # Timezone for timestamps
+    restart: "no"
+
+  # ── Run daily: scheduler daemon ─────────────────────────────
+  scheduler:
+    build: .
+    container_name: accuweather-scheduler
+    command: python scheduler.py
+    volumes:
+      - ./config:/app/config
+      - ./reports:/app/reports
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    restart: unless-stopped            # Auto-restart on crash
+
+  # ── Run tests ───────────────────────────────────────────────
+  test:
+    build: .
+    container_name: accuweather-test
+    command: pytest tests/ -v -m "not integration"
+    volumes:
+      - ./config:/app/config
+      - ./reports:/app/reports
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    restart: "no"
+
+  # ── Run tests + Google Sheets integration ───────────────────
+  test-e2e:
+    build: .
+    container_name: accuweather-test-e2e
+    command: pytest tests/ -v
+    volumes:
+      - ./config:/app/config
+      - ./reports:/app/reports
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    restart: "no"
+
+  # ── Verify Google Sheets setup ──────────────────────────────
+  verify:
+    build: .
+    container_name: accuweather-verify
+    command: python setup_verify.py
+    volumes:
+      - ./config:/app/config
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    restart: "no"

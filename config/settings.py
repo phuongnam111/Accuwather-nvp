@@ -33,7 +33,7 @@ def search_url() -> str:
     return f"{BASE_URL}/en/"
 
 # ── Browser settings ──────────────────────────────────────────────
-HEADLESS = True
+HEADLESS = False
 TIMEOUT = 60_000          # ms – AccuWeather loads many ads/trackers
 VIEWPORT = {"width": 1280, "height": 720}
 
@@ -48,4 +48,4 @@ REPORTS_DIR.mkdir(exist_ok=True)
 LOG_LEVEL = "INFO"
 
 # ── Scheduler ─────────────────────────────────────────────────────
-SCHEDULE_TIME = "07:00"   # Run daily at 7 AM
+SCHEDULE_TIME = "14:59"

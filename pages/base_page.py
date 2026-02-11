@@ -3,7 +3,7 @@ Base Page Object – shared actions for all pages.
 """
 from __future__ import annotations
 
-from playwright.sync_api import Page, expect
+from playwright.sync_api import Page
 
 from config.settings import TIMEOUT, REPORTS_DIR
 from utils.logger import get_logger
@@ -26,9 +26,6 @@ class BasePage:
     def get_title(self) -> str:
         return self.page.title()
 
-    def get_current_url(self) -> str:
-        return self.page.url
-
     # ── Element helpers ───────────────────────────────────────────
     def click(self, selector: str) -> None:
         self.page.locator(selector).click()
@@ -41,13 +38,6 @@ class BasePage:
         el.wait_for(state="visible", timeout=TIMEOUT)
         return el.inner_text().strip()
 
-    def get_text_or_default(self, selector: str, default: str = "N/A") -> str:
-        try:
-            return self.get_text(selector)
-        except Exception:
-            log.warning("Element not found: %s – returning default", selector)
-            return default
-
     def is_visible(self, selector: str, timeout: int = 5_000) -> bool:
         try:
             self.page.locator(selector).wait_for(state="visible", timeout=timeout)
@@ -56,9 +46,6 @@ class BasePage:
             return False
 
     # ── Waits ─────────────────────────────────────────────────────
-    def wait_for_selector(self, selector: str) -> None:
-        self.page.locator(selector).wait_for(state="visible", timeout=TIMEOUT)
-
     def wait_for_load(self) -> None:
         """Wait for DOM to be ready. Avoid 'networkidle' – AccuWeather
         loads many ad/tracking scripts that never fully settle."""

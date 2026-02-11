@@ -8,8 +8,9 @@ from pathlib import Path
 import schedule
 from playwright.sync_api import sync_playwright
 
-from config.settings import CITIES, HEADLESS, VIEWPORT, SCHEDULE_TIME
+from config.settings import CITIES, HEADLESS, SCHEDULE_TIME
 from pages.weather_page import WeatherPage, WeatherData
+from utils.browser_setup import get_browser_args, setup_browser_context
 from utils.google_sheets import GoogleSheetsClient
 from utils.logger import get_logger
 
@@ -40,35 +41,10 @@ def run_daily_job() -> None:
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
-            headless=False,
-            args=[
-                "--disable-blink-features=AutomationControlled",
-                "--no-sandbox",
-            ],
+            headless=HEADLESS,
+            args=get_browser_args(),
         )
-        ctx = browser.new_context(
-            viewport=VIEWPORT,
-            locale="en-US",
-            timezone_id="Asia/Ho_Chi_Minh",
-            user_agent=(
-                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                "AppleWebKit/537.36 (KHTML, like Gecko) "
-                "Chrome/121.0.0.0 Safari/537.36"
-            ),
-        )
-        # Remove navigator.webdriver flag (bot detection bypass)
-        ctx.add_init_script("""
-            Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
-        """)
-        page = ctx.new_page()
-
-        # Block ads & trackers → 3-5x faster page load
-        page.route("**/*.{png,jpg,jpeg,gif,webp}", lambda route: route.abort())
-        page.route("**/google_ads_iframe*", lambda route: route.abort())
-        page.route("**/doubleclick.net/**", lambda route: route.abort())
-        page.route("**/googlesyndication.com/**", lambda route: route.abort())
-        page.route("**/googletagmanager.com/**", lambda route: route.abort())
-        page.route("**/amazon-adsystem.com/**", lambda route: route.abort())
+        ctx, page = setup_browser_context(browser)
 
         wp = WeatherPage(page)
 

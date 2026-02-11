@@ -32,9 +32,9 @@ accuweather-automation/
 │
 ├── reports/                         # Screenshots, CSV, HTML dumps
 │
-├── Dockerfile                       # ← NEW
-├── docker-compose.yml               # ← NEW
-├── .dockerignore                    # ← NEW
+├── Dockerfile                       
+├── docker-compose.yml               
+├── .dockerignore                   
 ├── requirements.txt
 ├── pytest.ini
 ├── scheduler.py                     # Daily job runner

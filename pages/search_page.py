@@ -15,9 +15,6 @@ log = get_logger(__name__)
 class SearchPage(BasePage):
     """Interact with the AccuWeather search bar."""
 
-    # ── Selectors (from codegen) ─────────────────────────────────
-    SEARCH_INPUT = 'input[name="query"]'
-
     def __init__(self, page: Page) -> None:
         super().__init__(page)
 

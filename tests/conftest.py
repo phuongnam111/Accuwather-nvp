@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright, Browser, Page
 
 from config.settings import HEADLESS, VIEWPORT
 from pages.base_page import BasePage
+from utils.browser_setup import get_browser_args, setup_browser_context
 from utils.logger import get_logger
 
 log = get_logger("conftest")
@@ -18,11 +19,8 @@ def browser():
     """Launch a Chromium browser once per test session."""
     pw = sync_playwright().start()
     b = pw.chromium.launch(
-        headless=False,
-        args=[
-            "--disable-blink-features=AutomationControlled",
-            "--no-sandbox",
-        ],
+        headless=HEADLESS,
+        args=get_browser_args(),
     )
     yield b
     b.close()
@@ -32,29 +30,7 @@ def browser():
 @pytest.fixture()
 def page(request, browser: Browser) -> Page:
     """Create a fresh browser context & page for each test."""
-    ctx = browser.new_context(
-        viewport=VIEWPORT,
-        locale="en-US",
-        timezone_id="Asia/Ho_Chi_Minh",
-        user_agent=(
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-            "AppleWebKit/537.36 (KHTML, like Gecko) "
-            "Chrome/121.0.0.0 Safari/537.36"
-        ),
-    )
-    # Remove navigator.webdriver flag (bot detection bypass)
-    ctx.add_init_script("""
-        Object.defineProperty(navigator, 'webdriver', {get: () => undefined});
-    """)
-    p = ctx.new_page()
-
-    # Block ads & trackers to speed up page load
-    p.route("**/*.{png,jpg,jpeg,gif,webp}", lambda route: route.abort())
-    p.route("**/google_ads_iframe*", lambda route: route.abort())
-    p.route("**/doubleclick.net/**", lambda route: route.abort())
-    p.route("**/googlesyndication.com/**", lambda route: route.abort())
-    p.route("**/googletagmanager.com/**", lambda route: route.abort())
-    p.route("**/amazon-adsystem.com/**", lambda route: route.abort())
+    ctx, p = setup_browser_context(browser)
 
     _active_pages[request.node.nodeid] = p
     yield p
